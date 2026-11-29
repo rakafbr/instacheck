@@ -6,6 +6,9 @@ const sections = {
   redupe: document.getElementById("tab-redupe"),
   findrep: document.getElementById("tab-findrep"),
   folsync: document.getElementById("tab-folsync"),
+  numbering: document.getElementById("tab-numbering"),
+  compare: document.getElementById("tab-compare"),
+  exceljson: document.getElementById("tab-exceljson"),
 };
 
 tabs.forEach((t) => {
@@ -758,3 +761,50 @@ document
       sunIcon.style.animation = "fadeIn 0.5s ease-out forwards";
     }
   });
+// ==================== EXTRA TOOLS ====================
+(() => {
+ const el = id => document.getElementById(id);
+ const click = (id, fn) => el(id).addEventListener('click', fn);
+ click('numRun', () => {
+   const start = Number(el('numStart').value), input = el('numInput').value;
+   if (!el('numStart').value || !Number.isSafeInteger(start)) return alert('Enter a valid starting integer.');
+   el('numOutput').value = input ? input.split('\n').map((line,i)=>`${start+i}${el('numSep').value}${line}`).join('\n') : '';
+ });
+ click('numClear',()=>{el('numInput').value=el('numOutput').value='';});
+ click('numCopy',()=>copyText(el('numOutput').value));
+ const resetDiff=()=>{el('cmpResult').classList.add('is-hidden');el('cmpDiff').replaceChildren();};
+ for(const side of ['A','B']) {click('cmpClear'+side,()=>{el('cmp'+side).value='';resetDiff();});el('cmp'+side).addEventListener('input',resetDiff);}
+ click('cmpRun',()=>{
+   const a=el('cmpA').value?el('cmpA').value.split('\n'):[], b=el('cmpB').value?el('cmpB').value.split('\n'):[];
+   if((a.length+1)*(b.length+1)>4000000)return alert('Texts are too large for this comparison. Compare smaller sections.');
+   const d=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));
+   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?1+d[i+1][j+1]:Math.max(d[i+1][j],d[i][j+1]);
+   const frag=document.createDocumentFragment();let i=0,j=0,added=0,removed=0;
+   function line(text,kind,sign){const n=document.createElement('div');n.className='diff-line '+kind;n.textContent=sign+' '+text;frag.append(n);}
+   while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&a[i]===b[j]){line(a[i++],'same',' ');j++;}else if(j<b.length&&(i===a.length||d[i][j+1]>d[i+1][j])){line(b[j++],'added','+');added++;}else{line(a[i++],'removed','−');removed++;}}
+   el('cmpDiff').replaceChildren(frag);el('cmpStat').textContent=added||removed?`${added} added · ${removed} removed`:'Texts are identical';el('cmpResult').classList.remove('is-hidden');
+ });
+ let workbook=null;
+ function parseTable(text){
+   const delimiter=text.includes('\t')?'\t':',';const rows=[];let row=[],cell='',quoted=false;
+   for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted||cell==='')quoted=!quoted;else cell+=c;}else if(!quoted&&c===delimiter){row.push(cell);cell='';}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
+   if(quoted)throw Error('Unclosed quoted cell.');if(cell!==''||row.length) {row.push(cell);rows.push(row);}return rows;
+ }
+ function convert(){
+   const rows=parseTable(el('xlInput').value);const preview=el('xlPreview');preview.replaceChildren();el('xlOutput').value='';
+   if(!rows.length){el('xlStatus').textContent='No data';return;}
+   const width=rows.reduce((n,r)=>Math.max(n,r.length),0),used=new Set();
+   const headers=Array.from({length:width},(_,i)=>{const base=(rows[0][i]||'').trim()||`Column_${i+1}`;let k=base,n=2;while(used.has(k))k=base+'_'+n++;used.add(k);return k;});
+   const data=rows.slice(1).filter(r=>r.some(v=>v!==''));
+   el('xlOutput').value=JSON.stringify(data.map(r=>Object.fromEntries(headers.map((k,i)=>[k,r[i]??'']))),null,2);
+   const table=document.createElement('table');for(const [i,r] of [headers,...data.slice(0,100)].entries()){const tr=table.insertRow();for(let j=0;j<width;j++){const td=document.createElement(i?'td':'th');td.textContent=r[j]??'';tr.append(td);}}preview.append(table);el('xlStatus').textContent=`${data.length} rows · ${width} columns${data.length>100?' · Preview first 100 rows':''}`;
+ }
+ function safeConvert(){try{convert();}catch(e){el('xlOutput').value='';el('xlPreview').replaceChildren();el('xlStatus').textContent=e.message;}}
+ function loadSheet(){el('xlInput').value=XLSX.utils.sheet_to_csv(workbook.Sheets[el('xlSheet').value],{FS:'\t',blankrows:false});safeConvert();}
+ el('xlFile').addEventListener('change',async()=>{const file=el('xlFile').files[0];if(!file)return;try{workbook=null;el('xlSheet').replaceChildren();el('xlSheet').disabled=true;if(/\.(csv|tsv)$/i.test(file.name)){el('xlInput').value=await file.text();safeConvert();return;}if(typeof XLSX==='undefined')throw Error('Excel reader unavailable. Connect to the internet or paste your table.');workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const name of workbook.SheetNames)el('xlSheet').add(new Option(name,name));el('xlSheet').disabled=false;loadSheet();}catch(e){el('xlStatus').textContent=e.message;el('xlOutput').value='';el('xlPreview').replaceChildren();}});
+ el('xlSheet').addEventListener('change',()=>{if(workbook)loadSheet();});
+ el('xlInput').addEventListener('input',()=>{el('xlOutput').value='';el('xlPreview').replaceChildren();el('xlStatus').textContent='Table edited — convert again.';});
+ click('xlRun',safeConvert);click('xlCopy',()=>copyText(el('xlOutput').value));
+ click('xlClear',()=>{workbook=null;for(const id of ['xlFile','xlInput','xlOutput'])el(id).value='';el('xlSheet').replaceChildren();el('xlSheet').disabled=true;el('xlPreview').replaceChildren();el('xlStatus').textContent='';});
+ click('xlDownload',()=>{if(!el('xlOutput').value)return;const url=URL.createObjectURL(new Blob([el('xlOutput').value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='converted.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+})();

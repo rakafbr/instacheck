@@ -558,3 +558,15 @@ textarea::placeholder {
   .grid-2{grid-template-columns:1fr}
   .container, .topbar, .tabs {padding:8px 12px 12px}
 }
+/* ==================== EXTRA TOOLS ==================== */
+#tab-numbering .input,#tab-exceljson .input,.textarea{color:var(--text-color)}
+.diff-view,.table-preview{overflow:auto;max-height:420px;border-radius:var(--rounded-md);font-size:var(--text-md)}
+.diff-line{white-space:pre-wrap;overflow-wrap:anywhere;padding:6px 10px;border-bottom:1px solid var(--border-color)}
+.diff-line.added{background:color-mix(in srgb,var(--color-succes) 18%,var(--bg-color-surface));border-left:3px solid var(--color-succes)}
+.diff-line.removed{background:color-mix(in srgb,var(--color-danger) 18%,var(--bg-color-surface));border-left:3px solid var(--color-danger)}
+.diff-line.same{border-left:3px solid transparent}
+.table-preview table{border-collapse:collapse;width:100%;margin-top:8px}
+.table-preview th,.table-preview td{border:var(--border-solid) var(--border-color);padding:8px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.table-preview th{background:var(--bg-color-soft);position:sticky;top:0}
+[data-theme="dark"] .tab,[data-theme="dark"] .btn--secondary{color:var(--primary-color-300)}
+[data-theme="dark"] .tab--active,[data-theme="dark"] .btn--primary{color:#fff}

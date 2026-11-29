@@ -36,6 +36,9 @@
       <button class="tab" data-tab="redupe" type="button"><span class="tab__icon">✂️</span><span class="tab__label">Redupe</span></button>
       <button class="tab" data-tab="findrep" type="button"><span class="tab__icon">🔁</span><span class="tab__label">Findrep</span></button>
       <button class="tab" data-tab="folsync" type="button"><span class="tab__icon">👀</span><span class="tab__label">Folsync</span></button>
+    <button class="tab" data-tab="numbering" type="button"><span class="tab__icon">🔢</span><span class="tab__label">Numbering</span></button>
+    <button class="tab" data-tab="compare" type="button"><span class="tab__icon">🔀</span><span class="tab__label">Compare</span></button>
+    <button class="tab" data-tab="exceljson" type="button"><span class="tab__icon">📊</span><span class="tab__label">Excel2JSON</span></button>
     </nav>
 
     <main class="container">
@@ -293,7 +296,8 @@
           <div id="folsyncResults" class="results"></div>
         </div>
       </section>
-    </main>
+    <section id="tab-numbering" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Add Line Numbers to Text</h2><p class="panel__desc">Number every line with your preferred starting number and separator.</p></div><div class="block"><div class="block__head"><h3 class="block__title">Input Data</h3><div class="block__actions"></div></div><textarea id="numInput" class="textarea" placeholder="Type or paste your data here..." ></textarea></div><div class="block grid-2"><label class="fr-row">Start Number<input class="input" id="numStart" type="number" step="1" value="1"></label><label class="fr-row">Separator<input class="input" id="numSep" value=". "></label></div><div class="cta-row"><button id="numRun" class="btn btn--primary" type="button">Numbering All Lines</button><button id="numClear" class="btn btn--secondary" type="button">Clear Data</button></div><div class="block"><div class="block__head"><h3 class="block__title">Output Data</h3><div class="block__actions"><button id="numCopy" class="btn btn--secondary" type="button">Copy</button></div></div><textarea id="numOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea></div></section><section id="tab-compare" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Compare Text</h2><p class="panel__desc">Find differences between two texts.</p></div><div class="grid-2"><div class="block"><div class="block__head"><h3 class="block__title">Original Text</h3><div class="block__actions"><button id="cmpClearA" class="btn btn--secondary" type="button">Clear</button></div></div><textarea id="cmpA" class="textarea" placeholder="Type or paste your data here..." ></textarea></div><div class="block"><div class="block__head"><h3 class="block__title">Modified Text</h3><div class="block__actions"><button id="cmpClearB" class="btn btn--secondary" type="button">Clear</button></div></div><textarea id="cmpB" class="textarea" placeholder="Type or paste your data here..." ></textarea></div></div><div class="cta-row"><button id="cmpRun" class="btn btn--primary" type="button">Find Difference</button></div><div class="block is-hidden" id="cmpResult"><div class="block__head"><h3 class="block__title">Differences</h3><span id="cmpStat" class="statline"></span></div><div id="cmpDiff" class="diff-view"></div></div></section><section id="tab-exceljson" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Convert Excel to JSON Array</h2><p class="panel__desc">Paste a table or upload an Excel file, review your data and export JSON locally in your browser.</p></div><div class="block"><label class="label" for="xlFile">Upload Excel or CSV</label><input class="input" id="xlFile" type="file" accept=".xlsx,.xls,.csv,.tsv"><label class="fr-row block">Worksheet<select id="xlSheet" class="input" disabled></select></label></div><div class="block"><div class="block__head"><h3 class="block__title">Paste or Edit Table</h3><div class="block__actions"></div></div><textarea id="xlInput" class="textarea" placeholder="Type or paste your data here..." ></textarea></div><div class="cta-row"><button id="xlRun" class="btn btn--primary" type="button">Convert to JSON</button><button id="xlClear" class="btn btn--secondary" type="button">Clear Data</button></div><div class="block"><div id="xlStatus" class="statline" role="status"></div><div id="xlPreview" class="table-preview"></div></div><div class="block"><div class="block__head"><h3 class="block__title">JSON Output</h3><div class="block__actions"><button id="xlCopy" class="btn btn--secondary" type="button">Copy</button><button id="xlDownload" class="btn btn--secondary" type="button">Download JSON</button></div></div><textarea id="xlOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea></div></section>
+</main>
   </div>
 
   <button id="darkModeToggle" class="dark-mode-btn">
@@ -301,6 +305,7 @@
     <span class="icon sun">🌞</span>
   </button>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
