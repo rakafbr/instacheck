@@ -570,3 +570,32 @@ textarea::placeholder {
 .table-preview th{background:var(--bg-color-soft);position:sticky;top:0}
 [data-theme="dark"] .tab,[data-theme="dark"] .btn--secondary{color:var(--primary-color-300)}
 [data-theme="dark"] .tab--active,[data-theme="dark"] .btn--primary{color:#fff}
+
+/* Revised Compare and Excel2JSON */
+.diff-view{border:1px solid var(--border-color);max-height:560px;}
+.diff-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+.diff-cell{display:flex;min-width:0;align-items:stretch;border-bottom:1px solid var(--border-color);font-family:monospace;}
+.diff-cell:nth-child(2),.diff-head>div:nth-child(2){border-left:1px solid var(--border-color)}
+.diff-number{flex:0 0 40px;text-align:right;padding:6px 8px;color:var(--text-color-muted);border-right:1px solid var(--border-color);user-select:none;}
+.diff-text{padding:6px 8px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;}
+.diff-head{position:sticky;top:0;background:var(--bg-color-soft);z-index:1;font-weight:600;}
+.diff-head>div{padding:10px;}
+.diff-cell.removed{background:color-mix(in srgb,#e5484d 15%,var(--bg-color-surface));}
+.diff-cell.added{background:color-mix(in srgb,#30a46c 15%,var(--bg-color-surface));}
+.diff-cell.empty{background:var(--bg-color-soft);}
+.diff-cell mark{color:inherit;background:color-mix(in srgb,#e5484d 35%,transparent);border-radius:2px;}
+.diff-cell.added mark{background:color-mix(in srgb,#30a46c 35%,transparent);}
+.table-preview:not(:empty){border:1px solid var(--border-color);border-radius:var(--rounded-md);overflow:auto;}
+.table-preview table{margin:0;border-collapse:separate;border-spacing:0;}
+.table-preview th,.table-preview td{border:0;border-right:1px solid var(--border-color);border-bottom:1px solid var(--border-color);}
+.table-preview tr>*:last-child{border-right:0;}.table-preview tr:last-child td{border-bottom:0;}
+.xl-output-actions{gap:8px;}#xlSourceName{margin:0 0 8px;}#xlDrop .dropbox__row{flex-wrap:wrap;}
+
+/* Numbering controls */
+.numbering-settings{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.4fr;gap:12px;align-items:start}.numbering-settings .fr-row{min-width:0;font-size:12px}.numbering-settings .input{width:100%;min-width:0;box-sizing:border-box}@media(max-width:760px){.numbering-settings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Themed native selects: preserve keyboard and mobile accessibility. */
+select.input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23081bca' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px;transition:border-color .15s,box-shadow .15s;color:var(--text-color);color-scheme:light;}
+select.input:hover{border-color:var(--primary-color-500)}
+select.input option{background:var(--bg-color-surface);color:var(--text-color);}
+[data-theme="dark"] select.input{color-scheme:dark;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eafff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");}

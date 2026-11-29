@@ -765,26 +765,27 @@ document
 (() => {
  const el = id => document.getElementById(id);
  const click = (id, fn) => el(id).addEventListener('click', fn);
- click('numRun', () => {
-   const start = Number(el('numStart').value), input = el('numInput').value;
-   if (!el('numStart').value || !Number.isSafeInteger(start)) return alert('Enter a valid starting integer.');
-   el('numOutput').value = input ? input.split('\n').map((line,i)=>`${start+i}${el('numSep').value}${line}`).join('\n') : '';
- });
- click('numClear',()=>{el('numInput').value=el('numOutput').value='';});
+ const hideNum=()=>{el('numResult').classList.add('is-hidden');el('numOutput').value='';};
+ function formatNumber(n,style){if(style==='decimal')return String(n);if(style==='decimal2'||style==='decimal3')return String(n).padStart(style==='decimal2'?2:3,'0');if(style==='upper'||style==='lower'){let s='';while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return style==='lower'?s.toLowerCase():s;}let s='';for(const [v,c] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v;}return style==='romanLower'?s.toLowerCase():s;}
+ click('numRun',()=>{const start=Number(el('numStart').value),input=el('numInput').value,style=el('numStyle').value;if(!input){hideNum();return;}const lines=input.split('\n'),end=start+lines.length-1;if(!Number.isSafeInteger(start)||start<1||!Number.isSafeInteger(end))return alert('Enter a valid positive starting integer.');if(style.startsWith('roman')&&end>3999)return alert('Roman numerals support 1–3999.');el('numOutput').value=lines.map((line,i)=>{const n=formatNumber(start+i,style);const tag=el('numPrefix').value+n+el('numConfix').value;return el('numPosition').value==='before'?tag+line:line+tag;}).join('\n');el('numResult').classList.remove('is-hidden');});
+ click('numClear',()=>{el('numInput').value='';hideNum();});
  click('numCopy',()=>copyText(el('numOutput').value));
  const resetDiff=()=>{el('cmpResult').classList.add('is-hidden');el('cmpDiff').replaceChildren();};
- for(const side of ['A','B']) {click('cmpClear'+side,()=>{el('cmp'+side).value='';resetDiff();});el('cmp'+side).addEventListener('input',resetDiff);}
+ for(const side of ['A','B'])el('cmp'+side).addEventListener('input',resetDiff);
+ click('cmpClear',()=>{el('cmpA').value=el('cmpB').value='';resetDiff();});
  click('cmpRun',()=>{
    const a=el('cmpA').value?el('cmpA').value.split('\n'):[], b=el('cmpB').value?el('cmpB').value.split('\n'):[];
    if((a.length+1)*(b.length+1)>4000000)return alert('Texts are too large for this comparison. Compare smaller sections.');
    const d=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));
    for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?1+d[i+1][j+1]:Math.max(d[i+1][j],d[i][j+1]);
-   const frag=document.createDocumentFragment();let i=0,j=0,added=0,removed=0;
-   function line(text,kind,sign){const n=document.createElement('div');n.className='diff-line '+kind;n.textContent=sign+' '+text;frag.append(n);}
-   while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&a[i]===b[j]){line(a[i++],'same',' ');j++;}else if(j<b.length&&(i===a.length||d[i][j+1]>d[i+1][j])){line(b[j++],'added','+');added++;}else{line(a[i++],'removed','−');removed++;}}
+   const frag=document.createDocumentFragment();let i=0,k=0,added=0,removed=0;
+   function cell(text,number,kind,other){const n=document.createElement('div');n.className='diff-cell '+kind;const ln=document.createElement('span');ln.className='diff-number';ln.textContent=number??'';const t=document.createElement('span');t.className='diff-text';if(other!==undefined&&text!==other){let p=0,s=0;while(p<text.length&&p<other.length&&text[p]===other[p])p++;while(s<text.length-p&&s<other.length-p&&text[text.length-1-s]===other[other.length-1-s])s++;t.append(document.createTextNode(text.slice(0,p)));const m=document.createElement('mark');m.textContent=text.slice(p,text.length-s);t.append(m,document.createTextNode(text.slice(text.length-s)));}else t.textContent=text;n.append(ln,t);return n;}
+   function row(left,right){const r=document.createElement('div');r.className='diff-pair';r.append(left,right);frag.append(r);}
+   const head=document.createElement('div');head.className='diff-pair diff-head';for(const title of ['Original Text','Modified Text']){const n=document.createElement('div');n.textContent=title;head.append(n);}frag.append(head);
+   while(i<a.length||k<b.length){if(i<a.length&&k<b.length&&a[i]===b[k]){row(cell(a[i],i+1,'same'),cell(b[k],k+1,'same'));i++;k++;continue;}const del=[],ins=[];while((i<a.length||k<b.length)&&!(i<a.length&&k<b.length&&a[i]===b[k])){if(k<b.length&&(i===a.length||d[i][k+1]>d[i+1][k])){ins.push([b[k],++k]);added++;}else{del.push([a[i],++i]);removed++;}}for(let x=0;x<Math.max(del.length,ins.length);x++){const l=del[x],r=ins[x];row(l?cell(l[0],l[1],'removed',r?.[0]):cell('',null,'empty'),r?cell(r[0],r[1],'added',l?.[0]):cell('',null,'empty'));}}
    el('cmpDiff').replaceChildren(frag);el('cmpStat').textContent=added||removed?`${added} added · ${removed} removed`:'Texts are identical';el('cmpResult').classList.remove('is-hidden');
  });
- let workbook=null;
+ let loadVersion=0;
  function parseTable(text){
    const delimiter=text.includes('\t')?'\t':',';const rows=[];let row=[],cell='',quoted=false;
    for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted||cell==='')quoted=!quoted;else cell+=c;}else if(!quoted&&c===delimiter){row.push(cell);cell='';}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
@@ -799,12 +800,17 @@ document
    el('xlOutput').value=JSON.stringify(data.map(r=>Object.fromEntries(headers.map((k,i)=>[k,r[i]??'']))),null,2);
    const table=document.createElement('table');for(const [i,r] of [headers,...data.slice(0,100)].entries()){const tr=table.insertRow();for(let j=0;j<width;j++){const td=document.createElement(i?'td':'th');td.textContent=r[j]??'';tr.append(td);}}preview.append(table);el('xlStatus').textContent=`${data.length} rows · ${width} columns${data.length>100?' · Preview first 100 rows':''}`;
  }
- function safeConvert(){try{convert();}catch(e){el('xlOutput').value='';el('xlPreview').replaceChildren();el('xlStatus').textContent=e.message;}}
- function loadSheet(){el('xlInput').value=XLSX.utils.sheet_to_csv(workbook.Sheets[el('xlSheet').value],{FS:'\t',blankrows:false});safeConvert();}
- el('xlFile').addEventListener('change',async()=>{const file=el('xlFile').files[0];if(!file)return;try{workbook=null;el('xlSheet').replaceChildren();el('xlSheet').disabled=true;if(/\.(csv|tsv)$/i.test(file.name)){el('xlInput').value=await file.text();safeConvert();return;}if(typeof XLSX==='undefined')throw Error('Excel reader unavailable. Connect to the internet or paste your table.');workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});for(const name of workbook.SheetNames)el('xlSheet').add(new Option(name,name));el('xlSheet').disabled=false;loadSheet();}catch(e){el('xlStatus').textContent=e.message;el('xlOutput').value='';el('xlPreview').replaceChildren();}});
- el('xlSheet').addEventListener('change',()=>{if(workbook)loadSheet();});
- el('xlInput').addEventListener('input',()=>{el('xlOutput').value='';el('xlPreview').replaceChildren();el('xlStatus').textContent='Table edited — convert again.';});
- click('xlRun',safeConvert);click('xlCopy',()=>copyText(el('xlOutput').value));
- click('xlClear',()=>{workbook=null;for(const id of ['xlFile','xlInput','xlOutput'])el(id).value='';el('xlSheet').replaceChildren();el('xlSheet').disabled=true;el('xlPreview').replaceChildren();el('xlStatus').textContent='';});
+ function showResults(show){for(const id of ['xlTableBlock','xlJsonBlock'])el(id).classList.toggle('is-hidden',!show);}
+ function showError(message=''){el('xlError').textContent=message;el('xlError').classList.toggle('is-hidden',!message);}
+ function safeConvert(){showError();if(!el('xlInput').value.trim()){el('xlOutput').value='';el('xlPreview').replaceChildren();showResults(false);return;}try{convert();showResults(true);}catch(e){el('xlOutput').value='';el('xlPreview').replaceChildren();showResults(false);showError(e.message);}}
+ function showEditor(){el('xlDrop').classList.add('is-hidden');el('xlEditor').classList.remove('is-hidden');el('xlReplace').classList.remove('is-hidden');el('xlClear').classList.remove('is-hidden');showError();}
+ async function loadFile(file){if(!file)return;const version=++loadVersion;try{if(!/\.(xlsx|xls|csv|tsv)$/i.test(file.name))throw Error('Choose an Excel, CSV or TSV file.');let value;if(/\.(csv|tsv)$/i.test(file.name)){value=await file.text();}else{if(typeof XLSX==='undefined')throw Error('Excel reader unavailable. Connect to the internet or paste your table.');const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});value=XLSX.utils.sheet_to_csv(workbook.Sheets[workbook.SheetNames[0]],{FS:'\t',blankrows:false});}if(version!==loadVersion)return;el('xlInput').value=value;showEditor(file.name);safeConvert();}catch(e){if(version===loadVersion)showError(e.message);}finally{el('xlFile').value='';}}
+ click('xlPick',()=>el('xlFile').click());click('xlReplace',()=>el('xlFile').click());click('xlPaste',()=>{showEditor();el('xlInput').focus();});
+ el('xlFile').addEventListener('change',()=>loadFile(el('xlFile').files[0]));
+ const source=el('xlDrop');for(const event of ['dragenter','dragover','dragleave','drop'])source.addEventListener(event,e=>{e.preventDefault();e.stopPropagation();source.classList.toggle('is-dragover',event==='dragenter'||event==='dragover');if(event==='drop')loadFile(e.dataTransfer.files[0]);});
+ source.addEventListener('paste',e=>{const value=e.clipboardData?.getData('text/plain');if(value){e.preventDefault();showEditor();el('xlInput').value=value;safeConvert();}});source.tabIndex=0;
+ el('xlInput').addEventListener('input',safeConvert);
+ click('xlCopy',()=>copyText(el('xlOutput').value));
+ click('xlClear',()=>{loadVersion++;for(const id of ['xlFile','xlInput','xlOutput'])el(id).value='';el('xlEditor').classList.add('is-hidden');el('xlReplace').classList.add('is-hidden');el('xlDrop').classList.remove('is-hidden');el('xlPreview').replaceChildren();el('xlStatus').textContent='';el('xlClear').classList.add('is-hidden');showResults(false);showError();});
  click('xlDownload',()=>{if(!el('xlOutput').value)return;const url=URL.createObjectURL(new Blob([el('xlOutput').value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='converted.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 })();
