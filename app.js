@@ -186,7 +186,7 @@ async function loadDataset() {
     console.error(e);
   }
 }
-loadDataset();
+const datasetReady = loadDataset();
 
 function renderCard({ statusBadge, title, sub, actions = [] }) {
   const card = document.createElement("div");
@@ -359,6 +359,21 @@ const btnCleaninkClear = document.getElementById("btnCleaninkClear");
 const copyCleaninkOutput = document.getElementById("copyCleaninkOutput");
 
 copyCleaninkOutput.onclick = () => copyText(cleaninkOutput.value);
+
+// Transfer cleaned output, copy it, and run Batch Search.
+document.getElementById("sendCleaninkToBatsearch").addEventListener("click", async () => {
+  const text = cleaninkOutput.value;
+  if (!text.trim()) {
+    showToast("No data to send");
+    return;
+  }
+  const copying = copyText(text);
+  document.getElementById("batsearchInput").value = text;
+  document.querySelector('.tab[data-tab="batsearch"]').click();
+  await datasetReady;
+  document.getElementById("btnBatsearch").click();
+  await copying;
+});
 
 btnCleanink.addEventListener("click", () => {
   const cleaned = cleanInstagramToList(cleaninkInput.value);
