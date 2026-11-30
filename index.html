@@ -34,11 +34,11 @@
       <button class="tab tab--active" data-tab="batsearch" type="button"><span class="tab__icon">⛶</span><span class="tab__label">Batsearch</span></button>
       <button class="tab" data-tab="cleanink" type="button"><span class="tab__icon">༄</span><span class="tab__label">Cleanink</span></button>
       <button class="tab" data-tab="redupe" type="button"><span class="tab__icon">⿻</span><span class="tab__label">Redupe</span></button>
-      <button class="tab" data-tab="findrep" type="button"><span class="tab__icon">♺</span><span class="tab__label">Findrep</span></button>
+      <button class="tab" data-tab="findrep" type="button"><span class="tab__icon">♺</span><span class="tab__label">Reconvert</span></button>
       <button class="tab" data-tab="folsync" type="button"><span class="tab__icon">𐀪𐀪</span><span class="tab__label">Folsync</span></button>
-    <button class="tab" data-tab="numbering" type="button"><span class="tab__icon">☰</span><span class="tab__label">Numberline</span></button>
-    <button class="tab" data-tab="compare" type="button"><span class="tab__icon">✗</span><span class="tab__label">Comtext</span></button>
-    <button class="tab" data-tab="exceljson" type="button"><span class="tab__icon">❯❯</span><span class="tab__label">Convexon</span></button>
+      <button class="tab" data-tab="numbering" type="button"><span class="tab__icon">☰</span><span class="tab__label">Numberline</span></button>
+      <button class="tab" data-tab="compare" type="button"><span class="tab__icon">✗</span><span class="tab__label">Comtext</span></button>
+      <button class="tab" data-tab="exceljson" type="button"><span class="tab__icon">❯❯</span><span class="tab__label">Convexon</span></button>
     </nav>
 
     <main class="container">
@@ -182,11 +182,11 @@
         </div>
       </section>
 
-      <!-- FEATURES 4: FIND REPLACE -->
+      <!-- FEATURES 4: REPLACE AND CONVERT TEXT -->
       <section id="tab-findrep" class="panel is-hidden">
         <div class="panel__head">
-          <h2 class="panel__title">Find Replace</h2>
-          <p class="panel__desc">Adjust your text with find and replace</p>
+          <h2 class="panel__title">Replace and Convert Text</h2>
+          <p class="panel__desc">Instant text replacement and conversion</p>
         </div>
 
         <div class="block">
@@ -214,8 +214,24 @@
           </div>
         </div>
 
+        <div class="block">
+          <div class="block__head">
+            <h3 class="block__title" id="frCaseLabel">Convert Case</h3>
+          </div>
+          <div class="case-tabs" role="group" aria-labelledby="frCaseLabel">
+            <button class="case-tab" type="button" data-case="upper" aria-pressed="false">UPPERCASE</button>
+            <button class="case-tab" type="button" data-case="lower" aria-pressed="false">lowercase</button>
+            <button class="case-tab" type="button" data-case="title" aria-pressed="false">Title Case</button>
+            <button class="case-tab" type="button" data-case="capitalized" aria-pressed="false">Capitalized Case</button>
+            <button class="case-tab" type="button" data-case="sentence" aria-pressed="false">Sentence case</button>
+            <button class="case-tab" type="button" data-case="pascal" aria-pressed="false">PascalCase</button>
+            <button class="case-tab" type="button" data-case="train" aria-pressed="false">Train-Case</button>
+            <button class="case-tab" type="button" data-case="dot" aria-pressed="false">dot.case</button>
+          </div>
+        </div>
+
         <div class="cta-row">
-          <button id="btnFindrep" class="btn btn--primary" type="button">Replace All Text</button>
+          <button id="btnFindrep" class="btn btn--primary" type="button">Replace and Convert</button>
           <button id="btnFindrepClear" class="btn btn--secondary" type="button">Clear Data</button>
         </div>
 
@@ -297,8 +313,150 @@
           <div id="folsyncResults" class="results"></div>
         </div>
       </section>
-    <section id="tab-numbering" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Numbering Line</h2><p class="panel__desc">Customizable numbering for any list or text</p></div><div class="block"><div class="block__head"><h3 class="block__title">Input Data</h3><div class="block__actions"></div></div><textarea id="numInput" class="textarea" placeholder="Type or paste your data here..." ></textarea></div><div class="block numbering-settings"><label class="fr-row">Number Style<select class="input" id="numStyle"><option value="decimal">1, 2, 3, ...</option><option value="decimal2">01, 02, 03, ...</option><option value="decimal3">001, 002, 003, ...</option><option value="upper">A, B, C, ...</option><option value="lower">a, b, c, ...</option><option value="romanLower">i, ii, iii, ...</option><option value="romanUpper">I, II, III, ...</option></select></label><label class="fr-row">Prefix<input class="input" id="numPrefix" placeholder="Optional"></label><label class="fr-row">Start Number At<input class="input" id="numStart" type="number" step="1" min="1" value="1"></label><label class="fr-row">Confix<input class="input" id="numConfix" value=". " placeholder="Optional"></label><label class="fr-row">Number Position<select class="input" id="numPosition"><option value="before">Before text</option><option value="after">After text</option></select></label></div><div class="cta-row"><button id="numRun" class="btn btn--primary" type="button">Numbering All Lines</button><button id="numClear" class="btn btn--secondary" type="button">Clear Data</button></div><div class="block is-hidden" id="numResult"><div class="block__head"><h3 class="block__title">Output Data</h3><div class="block__actions"><button id="numCopy" class="btn btn--secondary" type="button">Copy</button></div></div><textarea id="numOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea></div></section><section id="tab-compare" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Compare Text</h2><p class="panel__desc">Comparing two texts and catch every change</p></div><div class="grid-2"><div class="block"><div class="block__head"><h3 class="block__title">Original Text</h3></div><textarea id="cmpA" class="textarea" placeholder="Type or paste your data here..." ></textarea></div><div class="block"><div class="block__head"><h3 class="block__title">Modified Text</h3></div><textarea id="cmpB" class="textarea" placeholder="Type or paste your data here..." ></textarea></div></div><div class="cta-row"><button id="cmpRun" class="btn btn--primary" type="button">Find Difference</button><button id="cmpClear" class="btn btn--secondary" type="button">Clear Data</button></div><div class="block is-hidden" id="cmpResult"><div class="block__head"><h3 class="block__title">Differences</h3><span id="cmpStat" class="statline"></span></div><div id="cmpDiff" class="diff-view"></div></div></section><section id="tab-exceljson" class="panel is-hidden"><div class="panel__head"><h2 class="panel__title">Convert Excel to JSON</h2><p class="panel__desc">Seamless spreadsheet-to-json conversion with instant preview</p></div><div class="block"><div class="block__head"><h3 class="block__title">Data Source</h3><div class="block__actions xl-output-actions"><button id="xlClear" class="btn btn--secondary is-hidden" type="button">Clear Data</button><button id="xlReplace" class="btn btn--primary is-hidden" type="button">Choose Another File</button></div></div><div id="xlDrop" class="dropbox"><div class="dropbox__row"><button id="xlPick" class="btn btn--secondary dropbox__btn" type="button">Choose file</button><div class="dropbox__info"><div class="dropbox__name">No file chosen</div></div><button id="xlPaste" class="btn btn--secondary" type="button">Paste data</button></div><div class="dropbox__hint">Drag or drop Excel, CSV or TSV file here, or paste your table</div></div><input id="xlFile" class="dropbox__input" type="file" accept=".xlsx,.xls,.csv,.tsv"><div id="xlEditor" class="is-hidden"><textarea id="xlInput" class="textarea" placeholder="Paste or edit your table here..."></textarea></div></div><p id="xlError" class="statline is-hidden" role="alert"></p><div class="block is-hidden" id="xlTableBlock"><div class="block__head"><h3 class="block__title">Table Preview</h3><span id="xlStatus" class="statline" role="status"></span></div><div id="xlPreview" class="table-preview"></div></div><div class="block is-hidden" id="xlJsonBlock"><div class="block__head"><h3 class="block__title">JSON Output</h3><div class="block__actions xl-output-actions"><button id="xlCopy" class="btn btn--secondary" type="button">Copy</button><button id="xlDownload" class="btn btn--primary" type="button">Download JSON</button></div></div><textarea id="xlOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea></div></section>
-</main>
+
+      <!-- FEATURES 6: NUMBERING LINE -->
+      <section id="tab-numbering" class="panel is-hidden">
+        <div class="panel__head">
+          <h2 class="panel__title">Numbering Line</h2>
+          <p class="panel__desc">Customizable numbering for any list or text</p>
+        </div>
+        <div class="block">
+          <div class="block__head">
+            <h3 class="block__title">Input Data</h3>
+            <div class="block__actions"></div>
+          </div>
+          <textarea id="numInput" class="textarea" placeholder="Type or paste your data here..." ></textarea>
+        </div>
+        <div class="block numbering-settings">
+          <label class="fr-row">
+            Number Style
+            <select class="input" id="numStyle">
+              <option value="decimal">1, 2, 3, ...</option>
+              <option value="decimal2">01, 02, 03, ...</option>
+              <option value="decimal3">001, 002, 003, ...</option>
+              <option value="upper">A, B, C, ...</option>
+              <option value="lower">a, b, c, ...</option>
+              <option value="romanLower">i, ii, iii, ...</option>
+              <option value="romanUpper">I, II, III, ...</option>
+            </select>
+          </label>
+          <label class="fr-row">
+            Prefix
+            <input class="input" id="numPrefix" placeholder="Optional">
+          </label>
+          <label class="fr-row">
+            Start Number At
+            <input class="input" id="numStart" type="number" step="1" min="1" value="1">
+          </label>
+          <label class="fr-row">
+            Confix
+            <input class="input" id="numConfix" value=". " placeholder="Optional">
+          </label>
+          <label class="fr-row">
+            Number Position
+            <select class="input" id="numPosition">
+              <option value="before">Before text</option>
+              <option value="after">After text</option>
+            </select>
+          </label>
+        </div>
+        <div class="cta-row">
+          <button id="numRun" class="btn btn--primary" type="button">Numbering All Lines</button>
+          <button id="numClear" class="btn btn--secondary" type="button">Clear Data</button>
+        </div>
+        <div class="block is-hidden" id="numResult">
+          <div class="block__head">
+            <h3 class="block__title">Output Data</h3>
+            <div class="block__actions">
+              <button id="numCopy" class="btn btn--secondary" type="button">Copy</button>
+            </div>
+          </div>
+          <textarea id="numOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea>
+        </div>
+      </section>
+
+      <!-- FEATURES 7: COMPARE TEXT -->
+      <section id="tab-compare" class="panel is-hidden">
+        <div class="panel__head">
+          <h2 class="panel__title">Compare Text</h2>
+          <p class="panel__desc">Comparing two texts and catch every change</p>
+        </div>
+        <div class="grid-2">
+          <div class="block">
+            <div class="block__head">
+              <h3 class="block__title">Original Text</h3>
+            </div>
+            <textarea id="cmpA" class="textarea" placeholder="Type or paste your data here..." ></textarea>
+          </div>
+          <div class="block">
+            <div class="block__head">
+              <h3 class="block__title">Modified Text</h3>
+            </div>
+            <textarea id="cmpB" class="textarea" placeholder="Type or paste your data here..." ></textarea>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button id="cmpRun" class="btn btn--primary" type="button">Find Difference</button>
+          <button id="cmpClear" class="btn btn--secondary" type="button">Clear Data</button>
+        </div>
+        <div class="block is-hidden" id="cmpResult">
+          <div class="block__head">
+            <h3 class="block__title">Differences</h3>
+            <span id="cmpStat" class="statline"></span>
+          </div>
+          <div id="cmpDiff" class="diff-view"></div>
+        </div>
+      </section>
+
+      <!-- FEATURES 8: CONVERT EXCEL TO JSON -->
+      <section id="tab-exceljson" class="panel is-hidden">
+        <div class="panel__head">
+          <h2 class="panel__title">Convert Excel to JSON</h2>
+          <p class="panel__desc">Seamless spreadsheet-to-json conversion with instant preview</p>
+        </div>
+        <div class="block">
+          <div class="block__head">
+            <h3 class="block__title">Data Source</h3>
+            <div class="block__actions xl-output-actions">
+              <button id="xlClear" class="btn btn--secondary is-hidden" type="button">Clear Data</button>
+              <button id="xlReplace" class="btn btn--primary is-hidden" type="button">Choose Another File</button>
+            </div>
+          </div>
+          <div id="xlDrop" class="dropbox">
+            <div class="dropbox__row">
+              <button id="xlPick" class="btn btn--secondary dropbox__btn" type="button">Choose file</button>
+              <div class="dropbox__info">
+                <div class="dropbox__name">No file chosen</div>
+              </div>
+              <button id="xlPaste" class="btn btn--secondary" type="button">Paste data</button>
+            </div>
+            <div class="dropbox__hint">Drag or drop Excel, CSV or TSV file here, or paste your table</div>
+          </div>
+          <input id="xlFile" class="dropbox__input" type="file" accept=".xlsx,.xls,.csv,.tsv">
+          <div id="xlEditor" class="is-hidden">
+            <textarea id="xlInput" class="textarea" placeholder="Paste or edit your table here..."></textarea>
+          </div>
+        </div>
+        <p id="xlError" class="statline is-hidden" role="alert"></p>
+        <div class="block is-hidden" id="xlTableBlock">
+          <div class="block__head">
+            <h3 class="block__title">Table Preview</h3>
+            <span id="xlStatus" class="statline" role="status"></span>
+          </div>
+          <div id="xlPreview" class="table-preview"></div>
+        </div>
+        <div class="block is-hidden" id="xlJsonBlock">
+          <div class="block__head">
+            <h3 class="block__title">JSON Output</h3>
+            <div class="block__actions xl-output-actions">
+              <button id="xlCopy" class="btn btn--secondary" type="button">Copy</button>
+              <button id="xlDownload" class="btn btn--primary" type="button">Download JSON</button>
+            </div>
+          </div>
+          <textarea id="xlOutput" class="textarea" placeholder="Type or paste your data here..." readonly></textarea>
+        </div>
+      </section>
+    </main>
   </div>
 
   <button id="darkModeToggle" class="dark-mode-btn">

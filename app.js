@@ -437,7 +437,48 @@ copyredupeInput.onclick = () => copyText(redupeInput.value);
 copyredupeOutput.onclick = () => copyText(redupeOutput.value);
 copyRemovedData.onclick = () => copyText(removedData.value);
 
-// ==================== FEATURES - FIND REPLACE ==================== //
+// ==================== FEATURES - REPLACE AND CONVERT TEXT ==================== //
+let frCaseMode = "";
+const frCaseTabs = document.querySelectorAll("#tab-findrep .case-tab");
+function setFrCaseMode(mode) {
+  frCaseMode = mode;
+  frCaseTabs.forEach(btn => btn.setAttribute("aria-pressed", String(btn.dataset.case === mode)));
+}
+frCaseTabs.forEach(btn => btn.addEventListener("click", () => {
+  setFrCaseMode(frCaseMode === btn.dataset.case ? "" : btn.dataset.case);
+}));
+
+function convertFrCase(text, mode) {
+  if (mode === "upper") return text.toUpperCase();
+  if (mode === "lower") return text.toLowerCase();
+  if (mode === "pascal") return (text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) || []).map(word => word.toLowerCase().replace(/^\p{L}/u, ch => ch.toUpperCase())).join("");
+  if (mode === "train") return (text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) || []).map(word => word.toLowerCase().replace(/^\p{L}/u, ch => ch.toUpperCase())).join("-");
+  if (mode === "dot") return (text.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) || []).map(word => word.toLowerCase()).join(".");
+
+  if (mode === "capitalized" || mode === "title") {
+    const small = new Set(["a", "an", "the", "and", "or", "but", "for", "nor", "as", "at", "by", "in", "of", "on", "to", "up", "via", "per", "with", "from", "dan", "atau", "di", "ke", "dari", "yang", "untuk", "dengan", "pada"]);
+    return text.split(/(\r?\n)/).map(line => {
+      const words = [...line.matchAll(/\p{L}[\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}]+)*/gu)];
+      let index = 0;
+      return line.replace(/\p{L}[\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}]+)*/gu, word => {
+        const lower = word.toLowerCase();
+        const i = index++;
+        if (mode === "title" && i > 0 && i < words.length - 1 && small.has(lower)) return lower;
+        return lower.replace(/^\p{L}/u, ch => ch.toUpperCase());
+      });
+    }).join("");
+  }
+  if (mode === "sentence") {
+    let first = true;
+    return text.toLowerCase().replace(/[\p{L}.!?\n\r]/gu, ch => {
+      if (/[.!?\n\r]/u.test(ch)) { first = true; return ch; }
+      if (first) { first = false; return ch.toUpperCase(); }
+      return ch;
+    });
+  }
+  return text;
+}
+
 document.getElementById("btnFindrep").addEventListener("click", () => {
   const input = document.getElementById("frInput").value;
 
@@ -450,7 +491,7 @@ document.getElementById("btnFindrep").addEventListener("click", () => {
     const esc = p.f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(esc, "g"), p.r ?? "");
   }
-  frOutput.value = out;
+  frOutput.value = convertFrCase(out, frCaseMode);
 
   findrepOutputWrap.classList.remove("is-hidden");
 });
@@ -459,6 +500,7 @@ document.getElementById("btnFindrepClear").addEventListener("click", () => {
   frInput.value = "";
   frOutput.value = "";
   find1.value = rep1.value = "";
+  setFrCaseMode("");
 
   findrepOutputWrap.classList.add("is-hidden");
 });
@@ -776,56 +818,235 @@ document
       sunIcon.style.animation = "fadeIn 0.5s ease-out forwards";
     }
   });
-// ==================== EXTRA TOOLS ====================
+
+// ==================== FEATURES - SHARED TOOLS ==================== //
 (() => {
- const el = id => document.getElementById(id);
- const click = (id, fn) => el(id).addEventListener('click', fn);
- const hideNum=()=>{el('numResult').classList.add('is-hidden');el('numOutput').value='';};
- function formatNumber(n,style){if(style==='decimal')return String(n);if(style==='decimal2'||style==='decimal3')return String(n).padStart(style==='decimal2'?2:3,'0');if(style==='upper'||style==='lower'){let s='';while(n>0){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26);}return style==='lower'?s.toLowerCase():s;}let s='';for(const [v,c] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){s+=c;n-=v;}return style==='romanLower'?s.toLowerCase():s;}
- click('numRun',()=>{const start=Number(el('numStart').value),input=el('numInput').value,style=el('numStyle').value;if(!input){hideNum();return;}const lines=input.split('\n'),end=start+lines.length-1;if(!Number.isSafeInteger(start)||start<1||!Number.isSafeInteger(end))return alert('Enter a valid positive starting integer.');if(style.startsWith('roman')&&end>3999)return alert('Roman numerals support 1–3999.');el('numOutput').value=lines.map((line,i)=>{const n=formatNumber(start+i,style);const tag=el('numPrefix').value+n+el('numConfix').value;return el('numPosition').value==='before'?tag+line:line+tag;}).join('\n');el('numResult').classList.remove('is-hidden');});
- click('numClear',()=>{el('numInput').value='';hideNum();});
- click('numCopy',()=>copyText(el('numOutput').value));
- const resetDiff=()=>{el('cmpResult').classList.add('is-hidden');el('cmpDiff').replaceChildren();};
- for(const side of ['A','B'])el('cmp'+side).addEventListener('input',resetDiff);
- click('cmpClear',()=>{el('cmpA').value=el('cmpB').value='';resetDiff();});
- click('cmpRun',()=>{
-   const a=el('cmpA').value?el('cmpA').value.split('\n'):[], b=el('cmpB').value?el('cmpB').value.split('\n'):[];
-   if((a.length+1)*(b.length+1)>4000000)return alert('Texts are too large for this comparison. Compare smaller sections.');
-   const d=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));
-   for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)d[i][j]=a[i]===b[j]?1+d[i+1][j+1]:Math.max(d[i+1][j],d[i][j+1]);
-   const frag=document.createDocumentFragment();let i=0,k=0,added=0,removed=0;
-   function cell(text,number,kind,other){const n=document.createElement('div');n.className='diff-cell '+kind;const ln=document.createElement('span');ln.className='diff-number';ln.textContent=number??'';const t=document.createElement('span');t.className='diff-text';if(other!==undefined&&text!==other){let p=0,s=0;while(p<text.length&&p<other.length&&text[p]===other[p])p++;while(s<text.length-p&&s<other.length-p&&text[text.length-1-s]===other[other.length-1-s])s++;t.append(document.createTextNode(text.slice(0,p)));const m=document.createElement('mark');m.textContent=text.slice(p,text.length-s);t.append(m,document.createTextNode(text.slice(text.length-s)));}else t.textContent=text;n.append(ln,t);return n;}
-   function row(left,right){const r=document.createElement('div');r.className='diff-pair';r.append(left,right);frag.append(r);}
-   const head=document.createElement('div');head.className='diff-pair diff-head';for(const title of ['Original Text','Modified Text']){const n=document.createElement('div');n.textContent=title;head.append(n);}frag.append(head);
-   while(i<a.length||k<b.length){if(i<a.length&&k<b.length&&a[i]===b[k]){row(cell(a[i],i+1,'same'),cell(b[k],k+1,'same'));i++;k++;continue;}const del=[],ins=[];while((i<a.length||k<b.length)&&!(i<a.length&&k<b.length&&a[i]===b[k])){if(k<b.length&&(i===a.length||d[i][k+1]>d[i+1][k])){ins.push([b[k],++k]);added++;}else{del.push([a[i],++i]);removed++;}}for(let x=0;x<Math.max(del.length,ins.length);x++){const l=del[x],r=ins[x];row(l?cell(l[0],l[1],'removed',r?.[0]):cell('',null,'empty'),r?cell(r[0],r[1],'added',l?.[0]):cell('',null,'empty'));}}
-   el('cmpDiff').replaceChildren(frag);el('cmpStat').textContent=added||removed?`${added} added · ${removed} removed`:'Texts are identical';el('cmpResult').classList.remove('is-hidden');
- });
- let loadVersion=0;
- function parseTable(text){
-   const delimiter=text.includes('\t')?'\t':',';const rows=[];let row=[],cell='',quoted=false;
-   for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted||cell==='')quoted=!quoted;else cell+=c;}else if(!quoted&&c===delimiter){row.push(cell);cell='';}else if(!quoted&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell='';}else cell+=c;}
-   if(quoted)throw Error('Unclosed quoted cell.');if(cell!==''||row.length) {row.push(cell);rows.push(row);}return rows;
- }
- function convert(){
-   const rows=parseTable(el('xlInput').value);const preview=el('xlPreview');preview.replaceChildren();el('xlOutput').value='';
-   if(!rows.length){el('xlStatus').textContent='No data';return;}
-   const width=rows.reduce((n,r)=>Math.max(n,r.length),0),used=new Set();
-   const headers=Array.from({length:width},(_,i)=>{const base=(rows[0][i]||'').trim()||`Column_${i+1}`;let k=base,n=2;while(used.has(k))k=base+'_'+n++;used.add(k);return k;});
-   const data=rows.slice(1).filter(r=>r.some(v=>v!==''));
-   el('xlOutput').value=JSON.stringify(data.map(r=>Object.fromEntries(headers.map((k,i)=>[k,r[i]??'']))),null,2);
-   const table=document.createElement('table');for(const [i,r] of [headers,...data.slice(0,100)].entries()){const tr=table.insertRow();for(let j=0;j<width;j++){const td=document.createElement(i?'td':'th');td.textContent=r[j]??'';tr.append(td);}}preview.append(table);el('xlStatus').textContent=`${data.length} rows · ${width} columns${data.length>100?' · Preview first 100 rows':''}`;
- }
- function showResults(show){for(const id of ['xlTableBlock','xlJsonBlock'])el(id).classList.toggle('is-hidden',!show);}
- function showError(message=''){el('xlError').textContent=message;el('xlError').classList.toggle('is-hidden',!message);}
- function safeConvert(){showError();if(!el('xlInput').value.trim()){el('xlOutput').value='';el('xlPreview').replaceChildren();showResults(false);return;}try{convert();showResults(true);}catch(e){el('xlOutput').value='';el('xlPreview').replaceChildren();showResults(false);showError(e.message);}}
- function showEditor(){el('xlDrop').classList.add('is-hidden');el('xlEditor').classList.remove('is-hidden');el('xlReplace').classList.remove('is-hidden');el('xlClear').classList.remove('is-hidden');showError();}
- async function loadFile(file){if(!file)return;const version=++loadVersion;try{if(!/\.(xlsx|xls|csv|tsv)$/i.test(file.name))throw Error('Choose an Excel, CSV or TSV file.');let value;if(/\.(csv|tsv)$/i.test(file.name)){value=await file.text();}else{if(typeof XLSX==='undefined')throw Error('Excel reader unavailable. Connect to the internet or paste your table.');const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});value=XLSX.utils.sheet_to_csv(workbook.Sheets[workbook.SheetNames[0]],{FS:'\t',blankrows:false});}if(version!==loadVersion)return;el('xlInput').value=value;showEditor(file.name);safeConvert();}catch(e){if(version===loadVersion)showError(e.message);}finally{el('xlFile').value='';}}
- click('xlPick',()=>el('xlFile').click());click('xlReplace',()=>el('xlFile').click());click('xlPaste',()=>{showEditor();el('xlInput').focus();});
- el('xlFile').addEventListener('change',()=>loadFile(el('xlFile').files[0]));
- const source=el('xlDrop');for(const event of ['dragenter','dragover','dragleave','drop'])source.addEventListener(event,e=>{e.preventDefault();e.stopPropagation();source.classList.toggle('is-dragover',event==='dragenter'||event==='dragover');if(event==='drop')loadFile(e.dataTransfer.files[0]);});
- source.addEventListener('paste',e=>{const value=e.clipboardData?.getData('text/plain');if(value){e.preventDefault();showEditor();el('xlInput').value=value;safeConvert();}});source.tabIndex=0;
- el('xlInput').addEventListener('input',safeConvert);
- click('xlCopy',()=>copyText(el('xlOutput').value));
- click('xlClear',()=>{loadVersion++;for(const id of ['xlFile','xlInput','xlOutput'])el(id).value='';el('xlEditor').classList.add('is-hidden');el('xlReplace').classList.add('is-hidden');el('xlDrop').classList.remove('is-hidden');el('xlPreview').replaceChildren();el('xlStatus').textContent='';el('xlClear').classList.add('is-hidden');showResults(false);showError();});
- click('xlDownload',()=>{if(!el('xlOutput').value)return;const url=URL.createObjectURL(new Blob([el('xlOutput').value],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='converted.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+  const el = id => document.getElementById(id);
+  const click = (id, fn) => el(id).addEventListener('click', fn);
+
+  // ==================== FEATURES - NUMBERING LINE ==================== //
+    const hideNum = () => { el('numResult').classList.add('is-hidden'); el('numOutput').value = ''; };
+  function formatNumber(n, style) { if (style === 'decimal')
+    return String(n); if (style === 'decimal2' || style === 'decimal3')
+    return String(n).padStart(style === 'decimal2' ? 2 : 3, '0'); if (style === 'upper' || style === 'lower') {
+    let s = '';
+    while (n > 0) {
+      n--;
+      s = String.fromCharCode(65 + n % 26) + s;
+      n = Math.floor(n / 26);
+    }
+    return style === 'lower' ? s.toLowerCase() : s;
+  } let s = ''; for (const [v, c] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']])
+    while (n >= v) {
+      s += c;
+      n -= v;
+    } return style === 'romanLower' ? s.toLowerCase() : s; }
+  click('numRun', () => { const start = Number(el('numStart').value), input = el('numInput').value, style = el('numStyle').value; if (!input) {
+    hideNum();
+    return;
+  } const lines = input.split('\n'), end = start + lines.length - 1; if (!Number.isSafeInteger(start) || start < 1 || !Number.isSafeInteger(end))
+    return alert('Enter a valid positive starting integer.'); if (style.startsWith('roman') && end > 3999)
+    return alert('Roman numerals support 1–3999.'); el('numOutput').value = lines.map((line, i) => { const n = formatNumber(start + i, style); const tag = el('numPrefix').value + n + el('numConfix').value; return el('numPosition').value === 'before' ? tag + line : line + tag; }).join('\n'); el('numResult').classList.remove('is-hidden'); });
+  click('numClear', () => { el('numInput').value = ''; hideNum(); });
+  click('numCopy', () => copyText(el('numOutput').value));
+
+  // ==================== FEATURES - COMPARE TEXT ==================== //
+    const resetDiff = () => { el('cmpResult').classList.add('is-hidden'); el('cmpDiff').replaceChildren(); };
+  for (const side of ['A', 'B'])
+    el('cmp' + side).addEventListener('input', resetDiff);
+  click('cmpClear', () => { el('cmpA').value = el('cmpB').value = ''; resetDiff(); });
+  click('cmpRun', () => {
+    const a = el('cmpA').value ? el('cmpA').value.split('\n') : [], b = el('cmpB').value ? el('cmpB').value.split('\n') : [];
+    if ((a.length + 1) * (b.length + 1) > 4000000)
+      return alert('Texts are too large for this comparison. Compare smaller sections.');
+    const d = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
+    for (let i = a.length - 1; i >= 0; i--)
+      for (let j = b.length - 1; j >= 0; j--)
+        d[i][j] = a[i] === b[j] ? 1 + d[i + 1][j + 1] : Math.max(d[i + 1][j], d[i][j + 1]);
+    const frag = document.createDocumentFragment();
+    let i = 0, k = 0, added = 0, removed = 0;
+    function cell(text, number, kind, other) { const n = document.createElement('div'); n.className = 'diff-cell ' + kind; const ln = document.createElement('span'); ln.className = 'diff-number'; ln.textContent = number ?? ''; const t = document.createElement('span'); t.className = 'diff-text'; if (other !== undefined && text !== other) {
+      let p = 0, s = 0;
+      while (p < text.length && p < other.length && text[p] === other[p])
+        p++;
+      while (s < text.length - p && s < other.length - p && text[text.length - 1 - s] === other[other.length - 1 - s])
+        s++;
+      t.append(document.createTextNode(text.slice(0, p)));
+      const m = document.createElement('mark');
+      m.textContent = text.slice(p, text.length - s);
+      t.append(m, document.createTextNode(text.slice(text.length - s)));
+    }
+    else
+      t.textContent = text; n.append(ln, t); return n; }
+    function row(left, right) { const r = document.createElement('div'); r.className = 'diff-pair'; r.append(left, right); frag.append(r); }
+    const head = document.createElement('div');
+    head.className = 'diff-pair diff-head';
+    for (const title of ['Original Text', 'Modified Text']) {
+      const n = document.createElement('div');
+      n.textContent = title;
+      head.append(n);
+    }
+    frag.append(head);
+    while (i < a.length || k < b.length) {
+      if (i < a.length && k < b.length && a[i] === b[k]) {
+        row(cell(a[i], i + 1, 'same'), cell(b[k], k + 1, 'same'));
+        i++;
+        k++;
+        continue;
+      }
+      const del = [], ins = [];
+      while ((i < a.length || k < b.length) && !(i < a.length && k < b.length && a[i] === b[k])) {
+        if (k < b.length && (i === a.length || d[i][k + 1] > d[i + 1][k])) {
+          ins.push([b[k], ++k]);
+          added++;
+        }
+        else {
+          del.push([a[i], ++i]);
+          removed++;
+        }
+      }
+      for (let x = 0; x < Math.max(del.length, ins.length); x++) {
+        const l = del[x], r = ins[x];
+        row(l ? cell(l[0], l[1], 'removed', r?.[0]) : cell('', null, 'empty'), r ? cell(r[0], r[1], 'added', l?.[0]) : cell('', null, 'empty'));
+      }
+    }
+    el('cmpDiff').replaceChildren(frag);
+    el('cmpStat').textContent = added || removed ? `${added} added · ${removed} removed` : 'Texts are identical';
+    el('cmpResult').classList.remove('is-hidden');
+  });
+
+  // ==================== FEATURES - CONVERT EXCEL TO JSON ==================== //
+    let loadVersion = 0;
+  function parseTable(text) {
+    const delimiter = text.includes('\t') ? '\t' : ',';
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (c === '"') {
+        if (quoted && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        }
+        else if (quoted || cell === '')
+          quoted = !quoted;
+        else
+          cell += c;
+      }
+      else if (!quoted && c === delimiter) {
+        row.push(cell);
+        cell = '';
+      }
+      else if (!quoted && (c === '\n' || c === '\r')) {
+        if (c === '\r' && text[i + 1] === '\n')
+          i++;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = '';
+      }
+      else
+        cell += c;
+    }
+    if (quoted)
+      throw Error('Unclosed quoted cell.');
+    if (cell !== '' || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows;
+  }
+  function convert() {
+    const rows = parseTable(el('xlInput').value);
+    const preview = el('xlPreview');
+    preview.replaceChildren();
+    el('xlOutput').value = '';
+    if (!rows.length) {
+      el('xlStatus').textContent = 'No data';
+      return;
+    }
+    const width = rows.reduce((n, r) => Math.max(n, r.length), 0), used = new Set();
+    const headers = Array.from({ length: width }, (_, i) => { const base = (rows[0][i] || '').trim() || `Column_${i + 1}`; let k = base, n = 2; while (used.has(k))
+      k = base + '_' + n++; used.add(k); return k; });
+    const data = rows.slice(1).filter(r => r.some(v => v !== ''));
+    el('xlOutput').value = JSON.stringify(data.map(r => Object.fromEntries(headers.map((k, i) => [k, r[i] ?? '']))), null, 2);
+    const table = document.createElement('table');
+    for (const [i, r] of [headers, ...data.slice(0, 100)].entries()) {
+      const tr = table.insertRow();
+      for (let j = 0; j < width; j++) {
+        const td = document.createElement(i ? 'td' : 'th');
+        td.textContent = r[j] ?? '';
+        tr.append(td);
+      }
+    }
+    preview.append(table);
+    el('xlStatus').textContent = `${data.length} rows · ${width} columns${data.length > 100 ? ' · Preview first 100 rows' : ''}`;
+  }
+  function showResults(show) { for (const id of ['xlTableBlock', 'xlJsonBlock'])
+    el(id).classList.toggle('is-hidden', !show); }
+  function showError(message = '') { el('xlError').textContent = message; el('xlError').classList.toggle('is-hidden', !message); }
+  function safeConvert() { showError(); if (!el('xlInput').value.trim()) {
+    el('xlOutput').value = '';
+    el('xlPreview').replaceChildren();
+    showResults(false);
+    return;
+  } try {
+    convert();
+    showResults(true);
+  }
+  catch (e) {
+    el('xlOutput').value = '';
+    el('xlPreview').replaceChildren();
+    showResults(false);
+    showError(e.message);
+  } }
+  function showEditor() { el('xlDrop').classList.add('is-hidden'); el('xlEditor').classList.remove('is-hidden'); el('xlReplace').classList.remove('is-hidden'); el('xlClear').classList.remove('is-hidden'); showError(); }
+  async function loadFile(file) { if (!file)
+    return; const version = ++loadVersion; try {
+    if (!/\.(xlsx|xls|csv|tsv)$/i.test(file.name))
+      throw Error('Choose an Excel, CSV or TSV file.');
+    let value;
+    if (/\.(csv|tsv)$/i.test(file.name)) {
+      value = await file.text();
+    }
+    else {
+      if (typeof XLSX === 'undefined')
+        throw Error('Excel reader unavailable. Connect to the internet or paste your table.');
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      value = XLSX.utils.sheet_to_csv(workbook.Sheets[workbook.SheetNames[0]], { FS: '\t', blankrows: false });
+    }
+    if (version !== loadVersion)
+      return;
+    el('xlInput').value = value;
+    showEditor(file.name);
+    safeConvert();
+  }
+  catch (e) {
+    if (version === loadVersion)
+      showError(e.message);
+  }
+  finally {
+    el('xlFile').value = '';
+  } }
+  click('xlPick', () => el('xlFile').click());
+  click('xlReplace', () => el('xlFile').click());
+  click('xlPaste', () => { showEditor(); el('xlInput').focus(); });
+  el('xlFile').addEventListener('change', () => loadFile(el('xlFile').files[0]));
+  const source = el('xlDrop');
+  for (const event of ['dragenter', 'dragover', 'dragleave', 'drop'])
+    source.addEventListener(event, e => { e.preventDefault(); e.stopPropagation(); source.classList.toggle('is-dragover', event === 'dragenter' || event === 'dragover'); if (event === 'drop')
+      loadFile(e.dataTransfer.files[0]); });
+  source.addEventListener('paste', e => { const value = e.clipboardData?.getData('text/plain'); if (value) {
+    e.preventDefault();
+    showEditor();
+    el('xlInput').value = value;
+    safeConvert();
+  } });
+  source.tabIndex = 0;
+  el('xlInput').addEventListener('input', safeConvert);
+  click('xlCopy', () => copyText(el('xlOutput').value));
+  click('xlClear', () => { loadVersion++; for (const id of ['xlFile', 'xlInput', 'xlOutput'])
+    el(id).value = ''; el('xlEditor').classList.add('is-hidden'); el('xlReplace').classList.add('is-hidden'); el('xlDrop').classList.remove('is-hidden'); el('xlPreview').replaceChildren(); el('xlStatus').textContent = ''; el('xlClear').classList.add('is-hidden'); showResults(false); showError(); });
+  click('xlDownload', () => { if (!el('xlOutput').value)
+    return; const url = URL.createObjectURL(new Blob([el('xlOutput').value], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'converted.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });
 })();

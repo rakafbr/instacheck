@@ -599,3 +599,11 @@ select.input{appearance:none;-webkit-appearance:none;cursor:pointer;padding-righ
 select.input:hover{border-color:var(--primary-color-500)}
 select.input option{background:var(--bg-color-surface);color:var(--text-color);}
 [data-theme="dark"] select.input{color-scheme:dark;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239eafff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");}
+
+/* Findrep case choices (independent of main navigation) */
+.case-tabs{display:flex;flex-wrap:wrap;gap:8px;}
+.case-tab{font-family:inherit;font-size:var(--text-md);font-weight:var(--font-semibold);padding:10px 12px;border:var(--border-solid) var(--border-color);border-radius:var(--rounded-sm);background:var(--bg-color-surface);color:var(--text-color);cursor:pointer;transition:background .2s,border-color .2s,color .2s;}
+.case-tab:hover{background:var(--primary-color-100);border-color:var(--primary-color-500);}
+.case-tab[aria-pressed="true"]{background:var(--primary-color-100);border-color:var(--primary-color-500);color:var(--primary-color-500);}
+[data-theme="dark"] .case-tab[aria-pressed="true"]{color:var(--primary-color-300);border-color:var(--primary-color-300);}
+.case-tab:focus-visible{outline:2px solid var(--primary-color-300);outline-offset:2px;}
