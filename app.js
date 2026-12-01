@@ -439,6 +439,7 @@ copyRemovedData.onclick = () => copyText(removedData.value);
 
 // ==================== FEATURES - REPLACE AND CONVERT TEXT ==================== //
 let frCaseMode = "";
+let frReplacedText = null;
 const frCaseTabs = document.querySelectorAll("#tab-findrep .case-tab");
 function setFrCaseMode(mode) {
   frCaseMode = mode;
@@ -446,6 +447,7 @@ function setFrCaseMode(mode) {
 }
 frCaseTabs.forEach(btn => btn.addEventListener("click", () => {
   setFrCaseMode(frCaseMode === btn.dataset.case ? "" : btn.dataset.case);
+  renderFrOutput();
 }));
 
 function convertFrCase(text, mode) {
@@ -479,6 +481,22 @@ function convertFrCase(text, mode) {
   return text;
 }
 
+function renderFrOutput() {
+  const source = frReplacedText ?? frInput.value;
+  frOutput.value = convertFrCase(source, frCaseMode);
+  findrepOutputWrap.classList.toggle("is-hidden", source === "" && frReplacedText === null);
+}
+
+frInput.addEventListener("input", () => {
+  frReplacedText = null;
+  if (frCaseMode) {
+    renderFrOutput();
+  } else {
+    frOutput.value = "";
+    findrepOutputWrap.classList.add("is-hidden");
+  }
+});
+
 document.getElementById("btnFindrep").addEventListener("click", () => {
   const input = document.getElementById("frInput").value;
 
@@ -491,15 +509,15 @@ document.getElementById("btnFindrep").addEventListener("click", () => {
     const esc = p.f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     out = out.replace(new RegExp(esc, "g"), p.r ?? "");
   }
-  frOutput.value = convertFrCase(out, frCaseMode);
-
-  findrepOutputWrap.classList.remove("is-hidden");
+  frReplacedText = input === "" ? null : out;
+  renderFrOutput();
 });
 
 document.getElementById("btnFindrepClear").addEventListener("click", () => {
   frInput.value = "";
   frOutput.value = "";
   find1.value = rep1.value = "";
+  frReplacedText = null;
   setFrCaseMode("");
 
   findrepOutputWrap.classList.add("is-hidden");
